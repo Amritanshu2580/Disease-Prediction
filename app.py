@@ -27,7 +27,6 @@ DISEASE_CONFIG = {
             {'name':'SkinThickness',            'label':'Skin Thickness (mm)',         'type':'number','min':0,  'max':100, 'step':1,    'placeholder':'10–60'},
             {'name':'Insulin',                  'label':'Insulin (µU/mL)',             'type':'number','min':0,  'max':900, 'step':1,    'placeholder':'0–500'},
             {'name':'BMI',                      'label':'BMI',                         'type':'number','min':0,  'max':70,  'step':0.1,  'placeholder':'18.5–45'},
-            {'name':'DiabetesPedigreeFunction', 'label':'Diabetes Pedigree Function',  'type':'number','min':0,  'max':2.5, 'step':0.001,'placeholder':'0.078–2.42'},
             {'name':'Age',                      'label':'Age (years)',                 'type':'number','min':1,  'max':120, 'step':1,    'placeholder':'21–81'},
         ],
         'classes': ['Non-Diabetic', 'Diabetic'],

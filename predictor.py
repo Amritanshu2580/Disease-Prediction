@@ -81,12 +81,11 @@ class Predictor:
     # ── per-disease preprocessing ──────────────────────────────────────────────
 
     def _prep_diabetes(self, raw):
+        # DiabetesPedigreeFunction was dropped by VarianceThreshold in train.py
+        # Scaler was fitted on exactly these 7 features — order must match
         cols = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness',
-                'Insulin', 'BMI', 'DiabetesPedigreeFunction', 'Age']
-        row = np.array([[float(raw[c]) for c in cols]])
-        # Replace zeros with NaN-equivalent (scaler was fit on imputed data;
-        # just pass the value — user shouldn't enter 0 for clinical fields)
-        return row
+                'Insulin', 'BMI', 'Age']
+        return np.array([[float(raw[c]) for c in cols]])
 
     def _prep_heart(self, raw):
         cols = ['age','sex','cp','trestbps','chol','fbs','restecg',

@@ -78,26 +78,42 @@ const NOTES = {
 };
 
 function showResult(data) {
+  // Unhide panel FIRST so the browser paints it before animations start
   resultPanel.hidden = false;
-  resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  // ── Meter arc ──────────────────────────────────────────────────────
-  const arc    = document.getElementById('meterArc');
-  const pctTxt = document.getElementById('meterPct');
-  const total  = 283; // circumference of half-circle arc at r=90
-  const pct    = Math.min(Math.max(data.probability, 0), 100);
-  const offset = total - (pct / 100) * total;
+  // Defer animation to next frame so SVG is visible before stroke-dashoffset runs
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  arc.style.stroke = data.color;
-  // Animate counter
-  let current = 0;
-  const step  = pct / 60;
-  const timer = setInterval(() => {
-    current = Math.min(current + step, pct);
-    pctTxt.textContent = Math.round(current) + '%';
-    arc.style.strokeDashoffset = total - (current / 100) * total;
-    if (current >= pct) clearInterval(timer);
-  }, 16);
+      // ── Meter arc ────────────────────────────────────────────────
+      const arc    = document.getElementById('meterArc');
+      const pctTxt = document.getElementById('meterPct');
+      const total  = 283;
+      const pct    = Math.min(Math.max(data.probability, 0), 100);
+
+      arc.style.stroke = data.color;
+      // Reset to 0 before animating (handles "Check Again" re-runs)
+      arc.style.transition = 'none';
+      arc.style.strokeDashoffset = total;
+      pctTxt.textContent = '0%';
+
+      // Re-enable transition on next frame then animate
+      requestAnimationFrame(() => {
+        arc.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)';
+        arc.style.strokeDashoffset = total - (pct / 100) * total;
+      });
+
+      // Counter animation
+      let current = 0;
+      const step  = pct / 60;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, pct);
+        pctTxt.textContent = Math.round(current) + '%';
+        if (current >= pct) clearInterval(timer);
+          }, 16);
+    }); // end inner rAF
+  }); // end outer rAF
 
   // ── Badge ──────────────────────────────────────────────────────────
   const badge = document.getElementById('resultBadge');
